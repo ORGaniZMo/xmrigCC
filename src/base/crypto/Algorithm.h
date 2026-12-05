@@ -75,6 +75,7 @@ public:
         GHOSTRIDER_RTM  = 0x6c150000,   // "ghostrider"       GhostRider
         GHOSTRIDER_MIKE = 0x6c15006d,   // "ghostrider/mike"  GhostRider variant Mike/VKAX
         RX_0            = 0x72151200,   // "rx/0"             RandomX (reference configuration).
+        RX_V2           = 0x72151202,   // "rx/2"             RandomX (Monero v2).
         RX_WOW          = 0x72141177,   // "rx/wow"           RandomWOW (Wownero).
         RX_ARQ          = 0x72121061,   // "rx/arq"           RandomARQ (Arqma).
         RX_GRAFT        = 0x72151267,   // "rx/graft"         RandomGRAFT (Graft).
@@ -83,7 +84,8 @@ public:
         RX_XDAG         = 0x72151278,   // "rx/xdag"          RandomXDAG (xdagger).
         RX_TUSKE        = 0x72151274,   // "rx/tuske"         RandomTuske (TUSKE).
         RX_XEQ          = 0x72121078,   // "rx/xeq"           RandomXEQ (Equilibria).
-        RX_VRL          = 0x72141176,   // "rx/vrl"           RandomXEQ (Virel).
+        RX_VRL          = 0x72141176,   // "rx/vrl"           RandomVRL (Virel).
+        RX_SCASH        = 0x72151263,   // "rx/scash"         randomscash (satoshicash).
         AR2_CHUKWA      = 0x61130000,   // "argon2/chukwa"    Argon2id (Chukwa).
         AR2_CHUKWA_V2   = 0x61140000,   // "argon2/chukwav2"  Argon2id (Chukwa v2).
         AR2_WRKZ        = 0x61120000,   // "argon2/wrkz"      Argon2id (WRKZ)
@@ -101,7 +103,7 @@ public:
         RANDOM_X        = 0x72000000,
         ARGON2          = 0x61000000,
         KAWPOW          = 0x6b000000,
-        GHOSTRIDER      = 0x6c000000
+        GHOSTRIDER      = 0x6c000000,
     };
 
     static const char *kINVALID;
@@ -149,6 +151,7 @@ public:
 #   ifdef XMRIG_ALGO_RANDOMX
     static const char *kRX;
     static const char *kRX_0;
+    static const char* kRX_V2;
     static const char *kRX_WOW;
     static const char *kRX_ARQ;
     static const char *kRX_GRAFT;
@@ -158,6 +161,7 @@ public:
     static const char *kRX_TUSKE;
     static const char *kRX_XEQ;
     static const char *kRX_VRL;
+    static const char* kRX_SCASH;
 #   endif
 
 #   ifdef XMRIG_ALGO_ARGON2

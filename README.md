@@ -29,6 +29,7 @@ Full Windows/Linux/OSx/Android compatible, and you can mix all on a single XMRig
 
 List of all supported algos can be found [here](doc/ALGORITHMS.md)
 
+* **Satoshicash (SCASH)** RX variant (Algo: "rx/scash")
 * **Virel (VRL)** RX variant (Algo: "rx/vrl")
 * **Equilibria (XEQ)** RX variant (Algo: "rx/xeq")
 * **Tuske** RX variant (Algo: "rx/tuske")
@@ -58,7 +59,7 @@ List of all supported algos can be found [here](doc/ALGORITHMS.md)
 * Daemon to restart the miner
 
 ## Mining backends
-- **CPU** (x86/x64/ARMv7/ARMv8)
+- **CPU** (x86/x64/ARMv7/ARMv8/RISC-V)
 - **OpenCL** for AMD GPUs.
 - **CUDA** for NVIDIA GPUs use: 
      - XMRig's official [CUDA plugin](https://github.com/xmrig/xmrig-cuda/releases) 
