@@ -1,5 +1,5 @@
 # version format
-version: 4.18.2347.{build}
+version: 4.18.3410.{build}
 
 # build only tags
 skip_non_tags: true
