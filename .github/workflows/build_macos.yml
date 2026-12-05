@@ -2,9 +2,9 @@ name: macOS Build
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, dev ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, dev ]
   workflow_dispatch:
 
 jobs:
@@ -14,7 +14,12 @@ jobs:
       matrix:
         arch: [x86_64, arm64]
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v4
+      - name: App version
+        id: appver
+        run: |
+          v=$(sed -n 's/^#define APP_VERSION[[:space:]]*"\([^"]*\)".*/\1/p' src/version.h | head -1)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Prepare
         run: |
           brew install cmake wget automake libtool autoconf
@@ -22,24 +27,45 @@ jobs:
         run: |
           cd scripts
           chmod +x build_deps.sh
-          ./build_deps.sh
+          # Tell deps (OpenSSL ./Configure) which macOS slice we build for; arch
+          # -x86_64 alone is not enough for OpenSSL to emit x86_64 libssl.a.
+          export XMRIG_MACOSX_DEP_ARCH="${{ matrix.arch }}"
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            arch -x86_64 ./build_deps.sh
+          else
+            ./build_deps.sh
+          fi
           cd ..
       - name: Build for ${{ matrix.arch }}
         run: |
-          cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }}
+          cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }} -DXMRIG_DEPS=${{ github.workspace }}/scripts/deps
           cmake --build build -- -j$(sysctl -n hw.ncpu)
-      - name: Upload Artifacts
-        uses: actions/upload-artifact@master
-        with:
-          name: xmrig-${{ matrix.arch }}
-          path: build/xmrigMiner
-      - name: Bundle Artifacts
+      - name: Package (full + miner_only, same as Linux build_package.sh)
+        id: bundle
         run: |
-          mkdir -p bundle
-          cp src/config.json build/xmrigMiner build/xmrigDaemon bundle/
-          tar -czvf xmrig-${{ matrix.arch }}.tar.gz -C bundle .
-      - name: Upload Bundle
-        uses: actions/upload-artifact@master
+          VERSION="${{ steps.appver.outputs.version }}"
+          ARCH="${{ matrix.arch }}"
+          TAR="xmrigCC-${VERSION}-macos-${ARCH}.tar.gz"
+          MINER_ONLY="xmrigCC-miner_only-${VERSION}-macos-${ARCH}.tar.gz"
+          mkdir -p release/miner/scripts release/server
+          cp build/xmrigMiner build/xmrigDaemon src/config.json release/miner/
+          cp scripts/randomx_boost.sh scripts/enable_1gb_pages.sh release/miner/scripts/
+          cp build/xmrigServer index.html src/config_cc.json release/server/
+          cp src/config.json release/server/default_miner_config.json
+          if [ -d build/client-updates ]; then
+            cp -R build/client-updates release/server/
+          fi
+          tar -czvf "$TAR" -C release miner server
+          ( cd release/miner && tar -czvf "../../$MINER_ONLY" * )
+          echo "tarball=$TAR" >> "$GITHUB_OUTPUT"
+          echo "miner_only=$MINER_ONLY" >> "$GITHUB_OUTPUT"
+      - name: Upload full tarball
+        uses: actions/upload-artifact@v4
         with:
-          name: xmrig-bundle-${{ matrix.arch }}
-          path: xmrig-${{ matrix.arch }}.tar.gz
+          name: xmrigCC-${{ steps.appver.outputs.version }}-macos-${{ matrix.arch }}
+          path: ${{ steps.bundle.outputs.tarball }}
+      - name: Upload miner_only tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: xmrigCC-miner_only-${{ steps.appver.outputs.version }}-macos-${{ matrix.arch }}
+          path: ${{ steps.bundle.outputs.miner_only }}

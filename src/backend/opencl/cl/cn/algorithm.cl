@@ -20,12 +20,14 @@
 #define ALGO_CN_UPX2        0x63110200
 #define ALGO_CN_GPU         0x63150300
 #define ALGO_RX_0           0x72151200
+#define ALGO_RX_V2          0x72151202
 #define ALGO_RX_WOW         0x72141177
 #define ALGO_RX_ARQMA       0x72121061
 #define ALGO_RX_SFX         0x72151273
 #define ALGO_RX_GRAFT       0x72151267
 #define ALGO_RX_XEQ         0x72121078
 #define ALGO_RX_YADA        0x72151279
+#define ALGO_RX_SCASH       0x72151263
 #define ALGO_AR2_CHUKWA     0x61130000
 #define ALGO_AR2_CHUKWA_V2  0x61140000
 #define ALGO_AR2_WRKZ       0x61120000
